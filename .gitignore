@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+.DS_Store
+
+# Keep the personal source photo out of version history (the face is baked
+# into assets/sprites/bird-*.png, which is what ships in-game).
+assets/raw/iftah-face.jpg
+assets/raw/iftah-face.jpeg
+assets/raw/iftah-face.png
