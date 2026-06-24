@@ -10,8 +10,9 @@ import {
 } from './bird'
 import {
   spawnPipe, updatePipes, hitsPipe, gapCenterX, type Pipe,
-  PIPE_W, PIPE_GAP, PIPE_SPACING, PIPE_SPEED, CAP_H,
+  PIPE_W, PIPE_GAP, PIPE_SPACING, PIPE_SPEED,
 } from './pipes'
+import { spawnCoinForPipe, updateCoins, coinHit, type Coin, COIN_W } from './coins'
 import { drawTitle, drawReady, drawGameOver } from '../ui/screens'
 import type { Renderer } from '../render/renderer'
 
@@ -26,6 +27,8 @@ export class Game {
   private scene = Scene.Title
   private bird: Bird
   private pipes: Pipe[] = []
+  private coins: Coin[] = []
+  private coinCount = 0
   private groundY: number
   private groundScroll = 0
   private frameTime = 0
@@ -73,6 +76,8 @@ export class Game {
   private toReady() {
     this.bird = makeBird(this.logicalH)
     this.pipes = []
+    this.coins = []
+    this.coinCount = 0
     this.particles = []
     this.gs.score = 0
     this.newHigh = false
@@ -134,15 +139,25 @@ export class Game {
     this.groundScroll += PIPE_SPEED * dt
 
     this.pipes = updatePipes(this.pipes, dt)
+    this.coins = updateCoins(this.coins, dt)
     const rightmost = this.pipes.length ? Math.max(...this.pipes.map((p) => p.x)) : -Infinity
     if (rightmost < LOGICAL_W - PIPE_SPACING) {
       const x = this.pipes.length ? rightmost + PIPE_SPACING : LOGICAL_W + 40
-      this.pipes.push(spawnPipe(x, this.groundY, this.rng))
+      const np = spawnPipe(x, this.groundY, this.rng)
+      this.pipes.push(np)
+      this.coins.push(spawnCoinForPipe(np, this.rng)) // one coin per gap, random height
     }
 
     for (const p of this.pipes) {
       if (!p.passed && BIRD_X > gapCenterX(p)) { p.passed = true; this.gs.score++; this.audio.sfx('score') }
       if (hitsPipe(BIRD_X, this.bird.y, BIRD_R, p, this.groundY)) { this.die(); return }
+    }
+
+    for (const c of this.coins) {
+      if (!c.got && coinHit(BIRD_X, this.bird.y, BIRD_R, c)) {
+        c.got = true; this.coinCount++; this.audio.sfx('coin')
+        this.particles.push(...burst(c.x, c.y, 8, this.rng, '#ffe07a'))
+      }
     }
 
     if (this.bird.y + BIRD_R >= this.groundY) {
@@ -168,7 +183,7 @@ export class Game {
     ctx.save()
     const o = this.shake.offset()
     ctx.translate(o.x, o.y)
-    if (this.scene === Scene.Play || this.scene === Scene.GameOver) this.drawPipes()
+    if (this.scene === Scene.Play || this.scene === Scene.GameOver) { this.drawPipes(); this.drawCoins() }
     if (this.scene !== Scene.Title) this.drawBird()
     drawParticles(ctx, this.particles)
     ctx.restore()
@@ -180,11 +195,11 @@ export class Game {
       ctx.fillRect(0, 0, LOGICAL_W, this.logicalH)
     }
 
-    if (this.scene === Scene.Play) this.drawScore()
+    if (this.scene === Scene.Play) { this.drawScore(); this.drawCoinHud(ctx) }
     if (this.scene === Scene.Title) drawTitle(ctx, r, this.logicalH, this.gs.high)
     else if (this.scene === Scene.Ready) drawReady(ctx, this.logicalH)
     else if (this.scene === Scene.GameOver) {
-      drawGameOver(ctx, r, this.logicalH, this.gs.score, this.gs.high, medalFor(this.gs.score), this.newHigh)
+      drawGameOver(ctx, r, this.logicalH, this.gs.score, this.gs.high, medalFor(this.gs.score), this.newHigh, this.coinCount)
     }
 
     this.drawMute(ctx)
@@ -192,15 +207,41 @@ export class Game {
 
   private drawPipes() {
     const r = this.r, gy = this.groundY
+    const capW = PIPE_W + 12
+    const capH = capW * r.aspect('pipe-cap', 0.5) // draw the lip at its natural proportions, not squished
+    const over = capH * 0.5                        // body slips under the cap so there's no seam
+    const capX = (x: number) => x + PIPE_W / 2 - capW / 2
     for (const p of this.pipes) {
       const gapTop = p.gapY - PIPE_GAP / 2
       const gapBot = p.gapY + PIPE_GAP / 2
-      const capW = PIPE_W + 8, capX = p.x - 4
-      r.drawRect('pipe-body', p.x, 0, PIPE_W, Math.max(0, gapTop - CAP_H))
-      r.drawRect('pipe-cap', capX, gapTop - CAP_H, capW, CAP_H, true)
-      r.drawRect('pipe-cap', capX, gapBot, capW, CAP_H)
-      r.drawRect('pipe-body', p.x, gapBot + CAP_H, PIPE_W, Math.max(0, gy - (gapBot + CAP_H)))
+      // shafts first...
+      r.drawRect('pipe-body', p.x, 0, PIPE_W, Math.max(0, gapTop - over))
+      r.drawRect('pipe-body', p.x, gapBot + over, PIPE_W, Math.max(0, gy - (gapBot + over)))
+      // ...then the lips on top, at each gap opening (top one flipped)
+      r.drawRect('pipe-cap', capX(p.x), gapTop - capH, capW, capH, true)
+      r.drawRect('pipe-cap', capX(p.x), gapBot, capW, capH)
     }
+  }
+
+  private drawCoins() {
+    const r = this.r, t = this.frameTime, ch = COIN_W * r.aspect('coin', 1)
+    for (const c of this.coins) {
+      if (c.got) continue
+      const spin = Math.abs(Math.cos(t * 6 + c.x * 0.04)) * 0.82 + 0.18 // horizontal flip illusion
+      r.drawSprite('coin', { x: c.x, y: c.y, w: COIN_W * spin, h: ch })
+    }
+  }
+
+  private drawCoinHud(ctx: CanvasRenderingContext2D) {
+    const r = this.r
+    r.drawSprite('coin', { x: 22, y: 32, w: 22, h: 22 * r.aspect('coin', 1) })
+    ctx.save()
+    ctx.font = '700 20px Fredoka, system-ui, sans-serif'
+    ctx.textAlign = 'left'; ctx.lineJoin = 'round'
+    ctx.lineWidth = 5; ctx.strokeStyle = '#3a2a12'; ctx.fillStyle = '#fff7e0'
+    const s = '×' + this.coinCount
+    ctx.strokeText(s, 37, 39); ctx.fillText(s, 37, 39)
+    ctx.restore()
   }
 
   private drawBird() {

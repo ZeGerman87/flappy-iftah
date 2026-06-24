@@ -172,8 +172,37 @@ function medal(name: string): HTMLCanvasElement {
   return c
 }
 
+function coin(): HTMLCanvasElement {
+  const { c, x } = make(72, 72)
+  if (!x) return c
+  const cx = 36, cy = 36
+  // rim
+  ellipse(x, cx, cy, 32, 32); x.fillStyle = '#d9a200'; x.fill()
+  x.lineWidth = 3; x.strokeStyle = '#9a6f00'; x.stroke()
+  // face
+  const g = x.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 30)
+  g.addColorStop(0, '#ffe98a'); g.addColorStop(0.55, '#ffd23f'); g.addColorStop(1, '#f0b000')
+  ellipse(x, cx, cy, 26, 26); x.fillStyle = g; x.fill()
+  ellipse(x, cx, cy, 26, 26); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,0.5)'; x.stroke()
+  // embossed star
+  x.fillStyle = 'rgba(154,111,0,0.55)'
+  x.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5
+    const r = i % 2 ? 6 : 14
+    const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r
+    i ? x.lineTo(px, py) : x.moveTo(px, py)
+  }
+  x.closePath(); x.fill()
+  // shine
+  x.fillStyle = 'rgba(255,255,255,0.7)'
+  ellipse(x, cx - 11, cy - 12, 4, 7); x.fill()
+  return c
+}
+
 /** Return a hand-drawn placeholder canvas for any known sprite name. */
 export function procedural(name: string): HTMLCanvasElement {
+  if (name === 'coin') return coin()
   if (name === 'bird-up') return bird(0)
   if (name === 'bird-mid') return bird(1)
   if (name === 'bird-down') return bird(2)

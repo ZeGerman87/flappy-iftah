@@ -43,6 +43,7 @@ Full palette in [THEME.md](THEME.md).
 | `background` / `sky` | `background.jpg` | Full-bleed sky; compressed to JPEG. |
 | `logo` | `logo` | "FLAPPY IFTAH" wordmark. |
 | `medal` *(optional)* | `medal-bronze/silver/gold/platinum` | One 2×2 grid. Has procedural fallback. |
+| `coin` *(optional)* | `coin` | A single face-on gold coin. Has procedural fallback. |
 | — | `iftah-face.jpg` (your photo) | Clear, front-on, well-lit headshot; both eyes visible. |
 
 ## Prompts (for generation / regeneration)
@@ -77,6 +78,8 @@ Full palette in [THEME.md](THEME.md).
    accent, slight bouncy upward arc; just the wordmark.*
 6. **Medals (optional)** — *a 2×2 grid of 4 round ribbon medals — bronze, silver, gold,
    shiny platinum — each with a small star/wing emblem, bold outline, equal size and spacing.*
+7. **Coin (optional)** — *a single shiny round gold coin, face-on, with a soft highlight and
+   a small embossed star, bold dark outline, semi-flat cartoon. Flat #CCCCCC background.*
 
 ## The face composite
 
@@ -104,6 +107,7 @@ circular mask.
 | `bird-up` / `bird-mid` / `bird-down` | Flap frames, Iftah's face composited | cartoon-face bird |
 | `pipe-cap` | Pipe lip at the gap opening | drawn green lip |
 | `pipe-body` | Tileable pipe shaft | drawn green shaft |
+| `coin` | Collectible gold coin (in each pipe gap) | drawn gold coin |
 | `ground` | Scrolling ground strip | drawn grass/soil |
 | `background` | Day sky (`.jpg`) | drawn gradient + clouds + hills |
 | `logo` | "FLAPPY IFTAH" wordmark | drawn badge |

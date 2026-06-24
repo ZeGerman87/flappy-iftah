@@ -1,4 +1,4 @@
-type Sfx = 'flap' | 'score' | 'hit' | 'die' | 'medal'
+type Sfx = 'flap' | 'score' | 'hit' | 'die' | 'medal' | 'coin'
 
 // Synthesized retro audio via Web Audio. No-op until unlock() (iOS requires a
 // user gesture). Named AudioEngine to avoid shadowing the DOM Audio global.
@@ -42,5 +42,6 @@ export class AudioEngine {
     else if (name === 'hit') this.blip(200, 0.12, 'sawtooth', 0.22, 0, 90)   // whack
     else if (name === 'die') { this.blip(420, 0.18, 'sawtooth', 0.18, 0, 120); this.blip(160, 0.4, 'sawtooth', 0.16, 0.16, 60) } // tumble down
     else if (name === 'medal') { this.blip(660, 0.1, 'triangle', 0.18); this.blip(880, 0.1, 'triangle', 0.18, 0.1); this.blip(1180, 0.16, 'triangle', 0.18, 0.2) }
+    else if (name === 'coin') { this.blip(990, 0.06, 'square', 0.13); this.blip(1480, 0.1, 'square', 0.12, 0.05) } // bright ka-ching
   }
 }

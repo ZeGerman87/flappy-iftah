@@ -20,7 +20,7 @@ for (const [path, url] of Object.entries(URLS)) {
 
 const NAMES = [
   'bird-up', 'bird-mid', 'bird-down',
-  'pipe-cap', 'pipe-body',
+  'pipe-cap', 'pipe-body', 'coin',
   'ground', 'background', 'logo',
   'medal-bronze', 'medal-silver', 'medal-gold', 'medal-platinum',
 ] as const

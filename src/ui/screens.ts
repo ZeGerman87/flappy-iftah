@@ -53,6 +53,7 @@ export function drawGameOver(
   high: number,
   medal: string | null,
   isNew: boolean,
+  coins: number,
 ) {
   dim(ctx, h, 0.42)
   text(ctx, 'Game Over', h * 0.26, 34, ACCENT)
@@ -94,5 +95,13 @@ export function drawGameOver(
     ctx.fillText('NEW', 0, 4); ctx.restore(); ctx.textAlign = 'left'
   }
 
-  text(ctx, 'tap to retry', py + ph + h * 0.06, 18, CREAM)
+  // coins collected this run (separate counter)
+  const cy = py + ph + 26
+  r.drawSprite('coin', { x: LOGICAL_W / 2 - 34, y: cy - 7, w: 22, h: 22 * r.aspect('coin', 1) })
+  ctx.textAlign = 'left'; ctx.lineJoin = 'round'
+  ctx.font = '700 22px Fredoka, system-ui, sans-serif'
+  ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.fillStyle = CREAM
+  ctx.strokeText('× ' + coins, LOGICAL_W / 2 - 16, cy); ctx.fillText('× ' + coins, LOGICAL_W / 2 - 16, cy)
+
+  text(ctx, 'tap to retry', py + ph + h * 0.12, 18, CREAM)
 }

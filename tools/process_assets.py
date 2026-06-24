@@ -41,7 +41,7 @@ GRIDS = [
 
 TARGET_W = {
     "bird-up": 150, "bird-mid": 150, "bird-down": 150,
-    "pipe-cap": 200, "pipe-body": 180,
+    "pipe-cap": 200, "pipe-body": 180, "coin": 96,
     "ground": 720, "logo": 700,
     "medal-bronze": 150, "medal-silver": 150, "medal-gold": 150, "medal-platinum": 150,
 }
@@ -206,8 +206,8 @@ def process_pipe(saved):
         print("  !! pipe empty after keying")
         return
     W, H = img.size
-    cap = img.crop((0, 0, W, max(1, int(0.22 * H))))          # the lip
-    body = img.crop((0, int(0.45 * H), W, int(0.62 * H)))     # a clean shaft slice
+    cap = img.crop((0, 0, W, max(1, int(0.24 * H))))          # the lip
+    body = img.crop((0, int(0.45 * H), W, int(0.60 * H)))     # a clean shaft slice
     saved.append(save(cap, "pipe-cap"))
     saved.append(save(body, "pipe-body"))
 
@@ -279,7 +279,7 @@ def run():
     saved = []
     process_grids(saved)          # bird strip (3 frames) + medals (2x2)
     process_pipe(saved)           # pipe -> cap + body
-    for nm, subs in [("ground", ["ground"]), ("logo", ["logo", "flappy_iftah", "title"])]:
+    for nm, subs in [("ground", ["ground"]), ("logo", ["logo", "flappy_iftah", "title"]), ("coin", ["coin"])]:
         p = find_raw(subs)
         if p:
             n = process_single(Image.open(p), nm)
